@@ -118,8 +118,15 @@ class I18nTaxonomyTestCase extends Backdropi18nTestCase {
     $this->assertText($term_translation['name'][$this->secondaryLanguage], 'Term title gets localized on views term pages.');
 
     // Autocomplete should respect localization.
-    $autocomplete_path = 'taxonomy/autocomplete/' . $this->field_name . '/' . $prefix;
-    $autocomplete_values = $this->backdropGetAJAX($autocomplete_path);
+    // To get an access token we need an actual autocomplete field.
+    $autocomplete_field = $this->createTermField($vocab->machine_name, 'taxonomy_autocomplete');
+    $autocomplete_path = 'taxonomy/autocomplete/' . $autocomplete_field . '/' . $prefix;
+    $this->backdropGet('test-entity/add/test-bundle');
+    $elements = $this->xpath('//input[@id=:id]', array(':id' => 'edit-' . $autocomplete_field . '-und-autocomplete'));
+    $access_token = (string) $elements[0]['data-autocomplete-token'];
+    $autocomplete_values = $this->backdropGetAJAX($autocomplete_path, array(
+      'query' => array('token' => $access_token),
+    ));
     $this->assertTrue(isset($autocomplete_values[$term->name]), 'Correct autocomplete suggestions in default language.');
     $this->assertFalse(isset($autocomplete_values[$term_translation['name'][$this->secondaryLanguage]]), 'No incorrect autocomplete suggestions in non-default languages');
 
