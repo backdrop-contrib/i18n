@@ -7,5 +7,5 @@ jobs:
     steps:
       - name: Run PHP_CodeSniffer
         uses: indigoxela/gha_composite/actions/phpcs_full@v1
-          with:
-            fail_on_warnings: false
+        with:
+          fail_on_warnings: false
